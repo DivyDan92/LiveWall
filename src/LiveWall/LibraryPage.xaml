@@ -1,0 +1,147 @@
+<UserControl x:Class="LiveWall.LibraryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:LiveWall"
+             x:Name="Root" AllowDrop="True" Drop="Page_Drop" DragOver="Page_DragOver" SizeChanged="Page_SizeChanged">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type local:LibraryTile}">
+            <Grid Width="{Binding TileWidth, ElementName=Root}" Height="{Binding TileHeight, ElementName=Root}" Margin="0,0,16,16"
+                  Cursor="Hand" MouseLeftButtonUp="Tile_Click" Background="Transparent">
+                <Border x:Name="Frame" CornerRadius="10" ClipToBounds="True" Background="#111" BorderThickness="2" BorderBrush="Transparent">
+                    <Grid>
+                        <Image Source="{Binding Thumb}" Stretch="UniformToFill"/>
+                        <Border VerticalAlignment="Bottom" Height="56">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#00000000" Offset="0"/>
+                                    <GradientStop Color="#B4000000" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <TextBlock Text="{Binding Name}" Foreground="#F0F0F0" FontSize="12" Margin="10,0,10,8"
+                                   VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"/>
+                        <Border Style="{StaticResource Badge}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource Live}" Margin="0,0,6,0"
+                                         Visibility="{Binding CurrentVisibility}"/>
+                                <TextBlock Text="{Binding Badge}"/>
+                            </StackPanel>
+                        </Border>
+                        <Grid x:Name="Overlay" Background="#73080810" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button Style="{StaticResource AccentBtn}" Click="TileSet_Click" Tag="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Set as wallpaper"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource IconBtn}" Margin="8,0,0,0" ToolTip="Details" Click="TileMore_Click" Tag="{Binding}">
+                                    <TextBlock Text="&#xE712;" Style="{StaticResource Icon}"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Overlay" Property="Visibility" Value="Visible"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type local:DropTile}">
+            <Border Width="{Binding TileWidth, ElementName=Root}" Height="{Binding TileHeight, ElementName=Root}" Margin="0,0,16,16"
+                    CornerRadius="10" BorderBrush="#2EFFFFFF" BorderThickness="1.5" Background="Transparent" Cursor="Hand"
+                    MouseLeftButtonUp="DropTile_Click">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE898;" Style="{StaticResource Icon}" FontSize="24" HorizontalAlignment="Center" Foreground="#A3A3AD"/>
+                    <TextBlock Text="Drop files to add" HorizontalAlignment="Center" Foreground="#A3A3AD" Margin="0,8,0,2"/>
+                    <TextBlock Text="JPG, PNG, GIF, MP4, WEBM, ZIP" HorizontalAlignment="Center" Foreground="{StaticResource FaintText}" FontSize="11"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Padding="30,24,14,10">
+        <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="My Library" Style="{StaticResource H1}"/>
+
+            <!-- hero: what's on the desktop now -->
+            <Border x:Name="Hero" Style="{StaticResource Card}" CornerRadius="12" Padding="16" Margin="0,18,0,24" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Height="169" CornerRadius="9" ClipToBounds="True" Background="#111">
+                        <Grid>
+                            <Image x:Name="HeroThumb" Stretch="UniformToFill"/>
+                            <Border x:Name="HeroBadge" Style="{StaticResource Badge}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="HeroDot" Width="7" Height="7" Fill="{StaticResource Live}" Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="HeroBadgeText" Text="LIVE"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="ON YOUR DESKTOP NOW" Style="{StaticResource Overline}"/>
+                        <TextBlock x:Name="HeroTitle" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,4" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="HeroMeta" Style="{StaticResource Sub}"/>
+                        <StackPanel x:Name="HeroControls" Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button x:Name="HeroPause" Style="{StaticResource Btn}" Click="HeroPause_Click"/>
+                            <Button x:Name="HeroMute" Style="{StaticResource Btn}" Margin="8,0" Click="HeroMute_Click"/>
+                            <Button Style="{StaticResource Btn}" Click="HeroStop_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Stop live wallpaper"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="HeroNote" Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" Foreground="#9D9DA8" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="HeroNoteText" Foreground="#9D9DA8" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- filters -->
+            <DockPanel Margin="0,0,0,16" x:Name="FilterBar">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" Width="210" Height="34" Tag="Search library"
+                             TextChanged="SearchBox_TextChanged"/>
+                    <ComboBox x:Name="SortBox" Width="150" Margin="8,0" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="Recently added" IsSelected="True"/>
+                        <ComboBoxItem Content="Name"/>
+                    </ComboBox>
+                    <Button Style="{StaticResource AccentBtn}" Click="Add_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                            <TextBlock Text="Add wallpaper"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="FilterAll" Style="{StaticResource ChipRadio}" GroupName="LibFilter" IsChecked="True" Checked="Filter_Changed"/>
+                    <RadioButton x:Name="FilterImages" Style="{StaticResource ChipRadio}" GroupName="LibFilter" Content="Images" Checked="Filter_Changed"/>
+                    <RadioButton x:Name="FilterGifs" Style="{StaticResource ChipRadio}" GroupName="LibFilter" Content="GIFs" Checked="Filter_Changed"/>
+                    <RadioButton x:Name="FilterVideos" Style="{StaticResource ChipRadio}" GroupName="LibFilter" Content="Videos" Checked="Filter_Changed"/>
+                </StackPanel>
+            </DockPanel>
+
+            <ItemsControl x:Name="TileGrid">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

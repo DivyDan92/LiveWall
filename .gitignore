@@ -1,0 +1,6 @@
+bin/
+obj/
+*.user
+.vs/
+pixabay-key.txt
+out/

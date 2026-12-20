@@ -1,0 +1,167 @@
+<UserControl x:Class="LiveWall.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Group" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#D9D9E0"/>
+            <Setter Property="Margin" Value="0,22,0,8"/>
+        </Style>
+        <Style x:Key="CardIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Foreground" Value="#CFCFD8"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="30,24,30,24">
+        <StackPanel MaxWidth="860" HorizontalAlignment="Left" Width="860">
+            <TextBlock Text="Settings" Style="{StaticResource H1}"/>
+
+            <TextBlock Text="Performance" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE769;" Style="{StaticResource CardIcon}"/>
+                    <ComboBox x:Name="PauseBox" DockPanel.Dock="Right" Width="320" SelectionChanged="Changed">
+                        <ComboBoxItem Content="When an app is maximized or fullscreen"/>
+                        <ComboBoxItem Content="Whenever any app window is in focus"/>
+                        <ComboBoxItem Content="Never pause"/>
+                    </ComboBox>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Pause live wallpapers"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Stops GIFs and videos when you can't see the desktop, to save CPU, GPU and battery"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xEBB5;" Style="{StaticResource CardIcon}"/>
+                    <CheckBox x:Name="BatteryBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="Changed"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Pause on battery saver"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Show a still frame while Windows battery saver is on"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Playback" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE767;" Style="{StaticResource CardIcon}"/>
+                    <CheckBox x:Name="SoundBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="Changed"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Play video sound"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Videos are muted unless you turn this on"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE740;" Style="{StaticResource CardIcon}"/>
+                    <ComboBox x:Name="FitBox" DockPanel.Dock="Right" Width="140" SelectionChanged="Changed">
+                        <ComboBoxItem Content="Fill"/>
+                        <ComboBoxItem Content="Fit"/>
+                        <ComboBoxItem Content="Stretch"/>
+                        <ComboBoxItem Content="Centre"/>
+                    </ComboBox>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Default fit"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Used for wallpapers you haven't picked a fit for"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="General" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE7E8;" Style="{StaticResource CardIcon}"/>
+                    <CheckBox x:Name="StartupBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="Changed"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Start with Windows"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Brings your live wallpaper back after a restart. Runs quietly in the tray."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE8D7;" Style="{StaticResource CardIcon}"/>
+                    <TextBox x:Name="PixabayBox" DockPanel.Dock="Right" Width="300" Style="{StaticResource Field}" Tag="Paste your key" LostFocus="Changed"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Pixabay API key"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12">
+                            <Run x:Name="PixabayHint" Text="Optional. Adds free live video wallpapers to Gallery searches."/>
+                            <Hyperlink Foreground="{StaticResource AccentSoft}" Click="PixabayLink_Click">Get a free key</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Updates" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE895;" Style="{StaticResource CardIcon}"/>
+                    <CheckBox x:Name="UpdateBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="Changed"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Check for updates automatically"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Looks for a new version once a day and asks before installing it"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE72C;" Style="{StaticResource CardIcon}"/>
+                    <Button x:Name="CheckBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Check now" Click="CheckNow_Click"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock x:Name="VersionText" Text="LiveWall"/>
+                        <TextBlock x:Name="UpdateStatus" Style="{StaticResource Sub}" FontSize="12" Text="Updates come from LiveWall's GitHub releases"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Troubleshooting" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE7F4;" Style="{StaticResource CardIcon}"/>
+                    <ComboBox x:Name="MethodBox" DockPanel.Dock="Right" Width="320" SelectionChanged="Changed">
+                        <ComboBoxItem Content="Automatic"/>
+                        <ComboBoxItem Content="Windows 11 24H2+ (method A)"/>
+                        <ComboBoxItem Content="Windows 11 24H2+ (method B)"/>
+                        <ComboBoxItem Content="Windows 10 / older Windows 11"/>
+                    </ComboBox>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Live wallpaper method"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="If a GIF or video doesn't show on your desktop, try another method. It re-applies straight away."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+ <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE714;" Style="{StaticResource CardIcon}"/>
+                    <ComboBox x:Name="EngineBox" DockPanel.Dock="Right" Width="320" SelectionChanged="Changed">
+                        <ComboBoxItem Content="Edge WebView2 (recommended)"/>
+                        <ComboBoxItem Content="Classic (WPF media player)"/>
+                    </ComboBox>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Video engine"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="What plays GIFs and videos on the desktop. The Edge engine works on the newest Windows 11 and uses hardware decoding."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <TextBlock Text="&#xE9F9;" Style="{StaticResource CardIcon}"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Open log" Click="OpenLog_Click"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Wallpaper log"/>
+                        <TextBlock Style="{StaticResource Sub}" FontSize="12" Text="Details of how LiveWall attached to your desktop. Handy when something doesn't show."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,18,0,0">
+                <Run x:Name="FooterVersion" Text="LiveWall"/><Run Text="  ·  "/>
+                <Hyperlink Foreground="{StaticResource AccentSoft}" Click="OpenFolder_Click">Open library folder</Hyperlink>
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

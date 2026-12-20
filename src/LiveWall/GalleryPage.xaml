@@ -1,0 +1,246 @@
+<UserControl x:Class="LiveWall.GalleryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:LiveWall"
+             x:Name="Root" SizeChanged="Page_SizeChanged">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type local:GalleryTile}">
+            <Grid Width="{Binding TileWidth, ElementName=Root}" Height="{Binding TileHeight, ElementName=Root}" Margin="0,0,16,16"
+                  Cursor="Hand" Background="Transparent" MouseLeftButtonUp="Tile_Click">
+                <Border CornerRadius="10" ClipToBounds="True" Background="#16161B">
+                    <Grid>
+                        <Image Source="{Binding Thumb}" Stretch="UniformToFill"/>
+                        <Border Style="{StaticResource Badge}">
+                            <TextBlock Text="{Binding Badge}"/>
+                        </Border>
+                        <Border Style="{StaticResource Badge}" HorizontalAlignment="Right" Visibility="{Binding ResVisibility}">
+                            <TextBlock Text="{Binding Res}" FontWeight="Medium"/>
+                        </Border>
+                        <Border Style="{StaticResource Badge}" VerticalAlignment="Bottom">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="{Binding SourceBrush}" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding Item.Source}" FontWeight="Normal"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="AddChip" Style="{StaticResource Badge}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Padding="9,4">
+                            <TextBlock x:Name="AddText" Text="+ Add" FontWeight="Medium"/>
+                        </Border>
+                        <Grid x:Name="Overlay" Background="#73080810" Visibility="Collapsed">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Button x:Name="AddBtn" Style="{StaticResource AccentBtn}" Click="TileAdd_Click" Tag="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Add to library"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Btn}" Margin="0,8,0,0" Click="TileSet_Click" Tag="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                        <TextBlock x:Name="SetText" Text="Add &amp; set now"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Overlay" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="AddChip" Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding InLibrary}" Value="True">
+                    <Setter TargetName="AddText" Property="Text" Value="✓ In library"/>
+                    <Setter TargetName="AddChip" Property="Background" Value="#664ADE80"/>
+                    <Setter TargetName="AddBtn" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="SetText" Property="Text" Value="Set as wallpaper"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Busy}" Value="True">
+                    <Setter TargetName="AddText" Property="Text" Value="Downloading…"/>
+                    <Setter TargetName="AddChip" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Overlay" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- ================= HOME: just a search box ================= -->
+        <Grid x:Name="HomeView">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="660" Margin="0,0,0,40">
+                <TextBlock Text="Find a new wallpaper" Style="{StaticResource H1}" FontSize="30" HorizontalAlignment="Center"/>
+                <TextBlock Text="One search across free wallpaper sites. Only what you search for, nothing else." Style="{StaticResource Sub}"
+                           HorizontalAlignment="Center" Margin="0,8,0,20"/>
+                <Border CornerRadius="12" BorderBrush="#2E8B7DFF" BorderThickness="4">
+                    <Grid>
+                        <TextBox x:Name="HomeSearch" Style="{StaticResource SearchBox}" Height="54" FontSize="15"
+                                 Tag="Search, e.g. &quot;mountains at night&quot; or &quot;rain on window&quot;" KeyDown="Search_KeyDown"/>
+                        <Button Style="{StaticResource AccentBtn}" HorizontalAlignment="Right" Height="38" Margin="0,0,8,0" Content="Search"
+                                Click="HomeSearch_Click"/>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SegBox}" HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="HomeTypeAll" Style="{StaticResource SegItem}" GroupName="HomeType" Content="Images &amp; videos" IsChecked="True"/>
+                        <RadioButton x:Name="HomeTypeImages" Style="{StaticResource SegItem}" GroupName="HomeType" Content="Images"/>
+                        <RadioButton x:Name="HomeTypeVideos" Style="{StaticResource SegItem}" GroupName="HomeType" Content="Videos"/>
+                    </StackPanel>
+                </Border>
+                <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0" x:Name="TryPanel">
+                    <TextBlock Text="Try" Foreground="{StaticResource SubText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                </WrapPanel>
+                <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0" x:Name="RecentPanel"/>
+                <WrapPanel HorizontalAlignment="Center" Margin="0,26,0,0" x:Name="HomeSitesPanel">
+                    <TextBlock Text="Search in" Foreground="{StaticResource SubText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                </WrapPanel>
+                <TextBlock x:Name="HomeHint" Style="{StaticResource Sub}" FontSize="12" HorizontalAlignment="Center" TextAlignment="Center"
+                           Margin="0,14,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ================= RESULTS + BROWSER ================= -->
+        <DockPanel x:Name="ResultsView" Visibility="Collapsed" Margin="24,20,24,16">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Style="{StaticResource IconBtn}" Height="40" Width="40" Margin="0,0,10,0" ToolTip="Back to search" Click="Home_Click">
+                    <TextBlock Text="&#xE72B;" Style="{StaticResource Icon}"/>
+                </Button>
+                <TextBox x:Name="TopSearch" Grid.Column="1" Style="{StaticResource SearchBox}" Tag="Search wallpapers" KeyDown="Search_KeyDown"/>
+                <Button Grid.Column="2" Style="{StaticResource AccentBtn}" Height="40" Margin="10,0,0,0" Content="Search" Click="TopSearch_Click"/>
+            </Grid>
+
+            <WrapPanel DockPanel.Dock="Top" x:Name="SitesPanel" Margin="0,0,0,12">
+                <TextBlock Text="Search in" Foreground="{StaticResource SubText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            </WrapPanel>
+
+            <Grid>
+                <!-- API results -->
+                <DockPanel x:Name="ApiView">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <ComboBox x:Name="ResBox" DockPanel.Dock="Right" Width="140" SelectionChanged="ResBox_Changed">
+                            <ComboBoxItem Content="Any size" Tag="0"/>
+                            <ComboBoxItem Content="1080p and up" Tag="1920" IsSelected="True"/>
+                            <ComboBoxItem Content="1440p and up" Tag="2560"/>
+                            <ComboBoxItem Content="4K and up" Tag="3840"/>
+                        </ComboBox>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource SegBox}" Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="TypeAll" Style="{StaticResource SegItem}" GroupName="Type" Content="All" IsChecked="True" Checked="Type_Checked"/>
+                                    <RadioButton x:Name="TypeImages" Style="{StaticResource SegItem}" GroupName="Type" Content="Images" Checked="Type_Checked"/>
+                                    <RadioButton x:Name="TypeVideos" Style="{StaticResource SegItem}" GroupName="Type" Content="Videos" Checked="Type_Checked"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel x:Name="SourceChips" Orientation="Horizontal" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="CountText" Foreground="{StaticResource SubText}" FontSize="12.5" Margin="0,0,0,12"
+                               TextWrapping="Wrap"/>
+                    <ScrollViewer x:Name="ResultsScroller" VerticalScrollBarVisibility="Auto" ScrollChanged="Results_ScrollChanged">
+                        <StackPanel>
+                            <ItemsControl x:Name="ResultsGrid">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <TextBlock x:Name="LoadingText" HorizontalAlignment="Center" Foreground="{StaticResource FaintText}" FontSize="12"
+                                       Margin="0,4,0,16" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- in-app browser -->
+                <Border x:Name="BrowserView" Visibility="Collapsed" CornerRadius="10" BorderBrush="#14FFFFFF" BorderThickness="1"
+                        ClipToBounds="True" Background="#141418">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#26262D" Height="44" BorderBrush="#10FFFFFF" BorderThickness="0,0,0,1">
+                            <DockPanel Margin="8,0">
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                    <Button x:Name="BackBtn" Style="{StaticResource GhostBtn}" Width="32" Padding="0" Click="Back_Click">
+                                        <TextBlock Text="&#xE72B;" Style="{StaticResource Icon}"/>
+                                    </Button>
+                                    <Button x:Name="ForwardBtn" Style="{StaticResource GhostBtn}" Width="32" Padding="0" Click="Forward_Click">
+                                        <TextBlock Text="&#xE72A;" Style="{StaticResource Icon}"/>
+                                    </Button>
+                                    <Button Style="{StaticResource GhostBtn}" Width="32" Padding="0" Click="Reload_Click">
+                                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}"/>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentSoft}" Margin="10,0,6,0"/>
+                                    <TextBlock Text="Downloads go straight to My Library" Foreground="{StaticResource AccentSoft}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource GhostBtn}" Width="32" Padding="0" ToolTip="Open in your browser" Click="External_Click">
+                                        <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}"/>
+                                    </Button>
+                                </StackPanel>
+                                <Border CornerRadius="14" Background="{StaticResource Sunken}" Height="28" Margin="6,0">
+                                    <DockPanel Margin="12,0">
+                                        <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource FaintText}" Margin="0,0,8,0"/>
+                                        <TextBlock x:Name="AddressText" Foreground="#B9B9C3" FontSize="12" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </Border>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- downloads strip (sits outside the web view so it is never hidden behind it) -->
+                        <Border x:Name="DownloadBar" DockPanel.Dock="Bottom" Background="#26262D" BorderBrush="#10FFFFFF" BorderThickness="0,1,0,0"
+                                Padding="12,8" Visibility="Collapsed">
+                            <DockPanel>
+                                <StackPanel x:Name="DownloadActions" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+                                    <Button Style="{StaticResource AccentBtn}" Height="30" Padding="10,0" FontSize="12" Click="DownloadSet_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Set as wallpaper"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource Btn}" Height="30" Padding="10,0" FontSize="12" Margin="6,0" Content="Show in library"
+                                            Click="DownloadShow_Click"/>
+                                </StackPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostBtn}" Width="28" Height="28" Padding="0" Click="DownloadClose_Click">
+                                    <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="10"/>
+                                </Button>
+                                <Border DockPanel.Dock="Left" Width="64" Height="40" CornerRadius="5" ClipToBounds="True" Background="#111" Margin="0,0,12,0">
+                                    <Image x:Name="DownloadThumb" Stretch="UniformToFill"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="DownloadTitle" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="DownloadText" Foreground="{StaticResource SubText}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                    <Border x:Name="DownloadTrack" Height="3" CornerRadius="2" Background="#1FFFFFFF" Margin="0,5,0,0" HorizontalAlignment="Left" Width="260">
+                                        <Border x:Name="DownloadProgress" HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource Accent}" Width="0"/>
+                                    </Border>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Grid x:Name="WebHost">
+                            <TextBlock x:Name="WebMsg" Foreground="{StaticResource SubText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </DockPanel>
+
+        <!-- add a site -->
+        <Popup x:Name="AddSitePopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PopupAnimation="Fade">
+            <Border Background="#2C2C34" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="16" Width="340" Margin="0,6,0,0">
+                <StackPanel>
+                    <TextBlock Text="Add a site" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Sub}" FontSize="12" Margin="0,4,0,12"
+                               Text="Any wallpaper site. To search it directly, put {q} where the search words go, e.g. https://example.com/search?q={q}"/>
+                    <TextBox x:Name="SiteName" Style="{StaticResource Field}" Tag="Name"/>
+                    <TextBox x:Name="SiteUrl" Style="{StaticResource Field}" Tag="Address" Margin="0,8,0,12"/>
+                    <Button Style="{StaticResource AccentBtn}" Content="Add site" HorizontalAlignment="Right" Click="AddSiteConfirm_Click"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>
